@@ -1,11 +1,12 @@
 from logging import getLogger
 from typing import Annotated
-from mcp.server.fastmcp import Context
+
+from fastmcp import Context
 from pydantic import Field
 
+from ..lib.utils import get_setting
 from ..services.product_search import ProductSearchService
 from ..types.responses import ProductSearchToolResponse
-from ..lib.utils import get_setting
 
 logger = getLogger(__name__)
 

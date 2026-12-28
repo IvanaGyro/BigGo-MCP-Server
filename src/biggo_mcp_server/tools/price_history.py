@@ -1,7 +1,7 @@
 from logging import getLogger
 from typing import Annotated
 
-from mcp.server.fastmcp import Context
+from fastmcp import Context
 from pydantic import Field
 
 from ..lib.utils import get_setting

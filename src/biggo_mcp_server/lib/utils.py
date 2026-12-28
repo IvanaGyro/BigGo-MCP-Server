@@ -2,23 +2,24 @@ from dataclasses import dataclass
 from logging import getLogger
 import re
 from typing import Any
-from urllib.parse import quote_plus, urlparse, parse_qs
-from httpx import URL
-from mcp.server.fastmcp import Context
+from urllib.parse import parse_qs, quote_plus, urlparse
 
-from ..lib.server import BigGoMCPServer
-from ..types.setting import BigGoMCPSetting
+from aiohttp import ClientSession
+from fastmcp import Context
+
 from ..types.api_ret.ec_list import EcListAPIData, EcListAPIRet, EcListPattern
 from ..types.api_ret.ninde_from_url import NindexFromUrlAPIRet
-from aiohttp import ClientSession
 from ..types.api_ret.short_link import ShortLinkRet
+from ..types.setting import BigGoMCPSetting
 
 logger = getLogger(__name__)
 
 
 def get_setting(ctx: Context) -> BigGoMCPSetting:
-    server: BigGoMCPServer = ctx.fastmcp  # type: ignore
-    return server.biggo_setting
+    server: Any = ctx.fastmcp
+    if hasattr(server, "biggo_setting"):
+        return server.biggo_setting
+    return BigGoMCPSetting()
 
 
 @dataclass(slots=True)
@@ -194,8 +195,8 @@ async def generate_short_url(urls: list[str], endpoint: str) -> dict[str, str]:
         async with session.post(endpoint, json={"urls": urls}) as resp:
             data = ShortLinkRet.model_validate(await resp.json())
 
-    url = URL(endpoint)
+    parsed = urlparse(endpoint)
     result: dict[str, str] = {}
     for original_url, short_id in data.results.items():
-        result[original_url] = f"{url.scheme}://{url.host}/{short_id}"
+        result[original_url] = f"{parsed.scheme}://{parsed.netloc}/{short_id}"
     return result
